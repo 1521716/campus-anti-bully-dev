@@ -2,9 +2,6 @@
 #define __CAMPUS_CONFIG_H
 
 /* Server and device configuration. Replace placeholders before flashing. */
-#define CAMPUS_WIFI_SSID                 "xiaohui"
-#define CAMPUS_WIFI_PASSWORD             "1122334455"
-
 #define CAMPUS_EMQX_HOST                 "47.116.107.124"
 #define CAMPUS_EMQX_PORT                 1883
 #define CAMPUS_EMQX_PORT_STR             "1883"
@@ -68,19 +65,13 @@
 #define CAMPUS_MQTT_CONN_CMD             "AT+QMTCONN=0,\"" CAMPUS_MQTT_CLIENT_ID "\",\"" CAMPUS_MQTT_USERNAME "\",\"" CAMPUS_MQTT_PASSWORD "\""
 #define CAMPUS_MQTT_SUB_UPLOAD_CMD       "AT+QMTSUB=0,1,\"" CAMPUS_TOPIC_ALARM_UPLOAD "\",1"
 
-/* 兼容旧名字：esp8266.h 里还引用着 CAMPUS_MQTT_USER_CMD，指向 QMTOPEN。
- * 那个头文件现在只提供结构体和引脚宏，不会再有人真的发这条命令。 */
-#define CAMPUS_MQTT_USER_CMD             CAMPUS_MQTT_OPEN_CMD
-
 /* ---------------------------------------------------------------------------
  * NTP 校时（Quectel 版）
  * ----------------------------------------------------------------------------
  * ESP-AT 要两步：CIPSNTPCFG 配服务器，CIPSNTPTIME? 再查。
  * Quectel 一步：AT+QNTP=1,"server",123，直接返回
  *     +QNTP: 1,"2026/11/23,21:40:00+32"
- * 所以这里两个宏内容一样，保留两个名字只是为了不动 esp8266.h 的引用。
  * ------------------------------------------------------------------------ */
 #define CAMPUS_NTP_CONFIG_CMD            "AT+QNTP=1,\"ntp.aliyun.com\",123"
-#define CAMPUS_NTP_GET_TIME_CMD          CAMPUS_NTP_CONFIG_CMD
 
 #endif

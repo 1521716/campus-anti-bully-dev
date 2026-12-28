@@ -336,7 +336,7 @@
               <MiscControls></MiscControls>
               <Define>USE_STDPERIPH_DRIVER</Define>
               <Undefine></Undefine>
-              <IncludePath>\.\Start;\.\Library;\.\User;\.\System;\.\Hardware;\.\Wifi;.</IncludePath>
+              <IncludePath>.\Start;.\Library;.\User;.\System;.\Hardware;.\FatFs;.</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -731,9 +731,9 @@
               <FilePath>.\Hardware\Serial.h</FilePath>
             </File>
             <File>
-              <FileName>esp8266.h</FileName>
+              <FileName>net_port.h</FileName>
               <FileType>5</FileType>
-              <FilePath>.\Hardware\esp8266.h</FilePath>
+              <FilePath>.\Hardware\net_port.h</FilePath>
             </File>
             <File>
               <FileName>net_eg800z.c</FileName>
@@ -833,12 +833,12 @@
             <File>
               <FileName>Time.c</FileName>
               <FileType>1</FileType>
-              <FilePath>.\Time.c</FilePath>
+              <FilePath>.\System\Time.c</FilePath>
             </File>
             <File>
               <FileName>Time.h</FileName>
               <FileType>5</FileType>
-              <FilePath>.\Time.h</FilePath>
+              <FilePath>.\System\Time.h</FilePath>
             </File>
           </Files>
         </Group>
@@ -856,26 +856,6 @@
               <FilePath>.\Hardware\tf_card.c</FilePath>
             </File>
             <File>
-              <FileName>ff.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\ff.h</FilePath>
-            </File>
-            <File>
-              <FileName>ff.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\ff.c</FilePath>
-            </File>
-            <File>
-              <FileName>ffunicode.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\ffunicode.c</FilePath>
-            </File>
-            <File>
-              <FileName>ffsystem.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\ffsystem.c</FilePath>
-            </File>
-            <File>
               <FileName>sd_spi.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\Hardware\sd_spi.h</FilePath>
@@ -885,15 +865,45 @@
               <FileType>1</FileType>
               <FilePath>.\Hardware\sd_spi.c</FilePath>
             </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>FatFs</GroupName>
+          <Files>
+            <File>
+              <FileName>ff.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\FatFs\ff.h</FilePath>
+            </File>
+            <File>
+              <FileName>ff.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\FatFs\ff.c</FilePath>
+            </File>
+            <File>
+              <FileName>ffconf.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\FatFs\ffconf.h</FilePath>
+            </File>
+            <File>
+              <FileName>ffunicode.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\FatFs\ffunicode.c</FilePath>
+            </File>
+            <File>
+              <FileName>ffsystem.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\FatFs\ffsystem.c</FilePath>
+            </File>
             <File>
               <FileName>diskio.h</FileName>
               <FileType>5</FileType>
-              <FilePath>.\diskio.h</FilePath>
+              <FilePath>.\FatFs\diskio.h</FilePath>
             </File>
             <File>
               <FileName>diskio.c</FileName>
               <FileType>1</FileType>
-              <FilePath>.\diskio.c</FilePath>
+              <FilePath>.\FatFs\diskio.c</FilePath>
             </File>
           </Files>
         </Group>

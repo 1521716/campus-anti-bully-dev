@@ -1,4 +1,5 @@
 #include "Hardware/net_eg800z.h"
+#include "Hardware/campus_config.h"
 #include "Hardware/campus_mqtt.h"
 #include "Time.h"
 #include "System/Delay.h"
@@ -40,7 +41,7 @@
  *  全局变量（原 esp8266.c 的定义搬过来，名字不变）
  * ------------------------------------------------------------------------ */
 volatile uint8_t ucTcpClosedFlag = 0;
-volatile uint8_t g_ESP8266RawBusy = 0;
+volatile uint8_t g_NetBusy = 0;
 /* 1 = 模块的每个字节都转发到 USART1（调试用）；0 = 静默。
  * 只影响"转发给人看"，Data_RX_BUF 照旧填，SEND OK 判断完全不受影响。
  * 上传 320KB 要 QISEND 三百多次，每次都回 ">" 和 "SEND OK"，
@@ -131,7 +132,7 @@ void Net_RxIRQHandler(void)
 
         /* 订阅消息先攒起来，主循环里再解析。
          * 中断里绝不能做 JSON 解析或写卡，否则会漏字节。 */
-        if ((g_ESP8266RawBusy == 0U) &&
+        if ((g_NetBusy == 0U) &&
             (strstr(NET_RX_BUF, "+QMTRECV") != 0))
         {
             uint16_t oldLen  = 0;
@@ -663,7 +664,12 @@ bool Net_Connect(void)
         return false;
     }
 
-    if (!Net_Cmd("AT+CPIN?", "+CPIN: READY", "ERROR", 3000))
+    /* 注意：Net_Cmd 是"任一关键字命中就算返回 true"，
+     * 所以收到 "ERROR" / "+CME ERROR" 时它同样返回 true —— 不能只看返回值，
+     * 必须确认缓冲里真的出现 "+CPIN: READY" 且没有 ERROR，否则会把没插卡/卡没就绪
+     * 误判成成功，一路走到搜网才超时。 */
+    if (!Net_CmdLine("AT+CPIN?", "+CPIN: READY", "ERROR", 3000) ||
+        !Net_BufHas("+CPIN: READY") || Net_BufHas("ERROR"))
     {
         printf("[NET ] SIM not ready\r\n");
         return false;
@@ -867,15 +873,4 @@ bool Net_SyncTime(void)
 
     NET_VLOG("[NET ] time sync ok %s\r\n", timeStr);
     return true;
-}
-
-/* ---------------------------------------------------------------------------
- *  ProcessMQTTSubRecv
- *  原来定义在 esp8266.c:821（函数体只有一句转发）。esp8266.c 被移出工程后
- *  这个符号就没人提供了，链接会报 L6218E（main.o 和 esp8266.h:192 都还在引用）。
- *  补在这里，语义不变：把"有订阅消息待处理"这件事交给 MQTT 业务层。
- * ------------------------------------------------------------------------ */
-void ProcessMQTTSubRecv(void)
-{
-    Campus_MQTT_ProcessSubRecv();
 }

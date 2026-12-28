@@ -29,8 +29,6 @@
 #include "Hardware/net_eg800z.h"
 #include "Time.h"
  #include "Library/stm32f10x_dma.h"
-extern volatile uint8_t flag;
-extern volatile uint8_t g_PassthroughMode;
  extern volatile uint8_t g_AudioHalfReady;
  extern volatile uint8_t g_AudioFullReady;
 
@@ -169,14 +167,7 @@ void DEBUG_USART_IRQHandler(void)//串口1中断服务函数
 	if(USART_GetITStatus(USART1,USART_IT_RXNE)!=RESET)
 	{		
 		ucTemp = USART_ReceiveData(USART1);
-    if (g_PassthroughMode)
-    {
-    	USART_SendData(macESP8266_USARTx, ucTemp);
-    }
-    else
-    {
     	USART_SendData(USART1,ucTemp);
-    }
 	}	     
 }
 
@@ -185,8 +176,6 @@ void USART3_IRQHandler(void)
 	Serial_VoiceRxIRQHandler();
 }
 
-
-void ProcessMQTTSubRecv(void);
 
 /**
   * @brief  USART2 中断入口（EG800Z 4G 模块）

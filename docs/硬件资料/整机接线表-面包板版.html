@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>整机接线表 · 面包板版（上轨 5V / 下轨 3.3V）</title>
+<style>
+@page { size: A4; margin: 8mm; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 6px 10px; background: #fff; color: #1b2430;
+  font-family: "Microsoft YaHei", "PingFang SC", -apple-system, sans-serif; font-size: 8.4pt; line-height: 1.32; }
+h1 { font-size: 12.5pt; font-weight: 600; margin: 0 0 2px; }
+.sub { font-size: 8pt; color: #5a6675; margin: 0 0 5px; }
+h2 { font-size: 9.2pt; font-weight: 600; margin: 7px 0 3px; padding-left: 6px; border-left: 3px solid #2b6cb0; }
+table { width: 100%; border-collapse: collapse; font-size: 7.9pt; }
+th, td { border: .5px solid #c8d0da; padding: 1.5px 5px; text-align: left; vertical-align: middle; }
+th { background: #eef3f9; font-weight: 600; }
+td.c, th.c { text-align: center; }
+.pin { font-family: Consolas, monospace; font-weight: 600; color: #1b3a5c; }
+.m { font-family: Consolas, monospace; font-size: 7.6pt; color: #2b4a6f; }
+.warn { border-left: 3px solid #c05621; background: #fff8f0; padding: 4px 8px; font-size: 7.9pt; margin-top: 5px; }
+.foot { font-size: 7.6pt; color: #5a6675; margin-top: 4px; }
+.cols { display: flex; gap: 8px; }
+.cols > div { flex: 1; }
+</style>
+</head>
+<body>
+
+<h1>守未·智御 —— 整机接线表（面包板版）</h1>
+<p class="sub">上轨：红线 5V（UPS 输出）、蓝线 GND　|　下轨：红线 3.3V（STM32 板载 LDO 输出）、蓝线 GND　|　两条蓝轨必须连通</p>
+
+<h2>一、电源与地（先接这一段）</h2>
+<table>
+<tr><th style="width:110px">来源</th><th style="width:120px">接到</th><th>说明</th></tr>
+<tr><td>UPS 板 <span class="m">UPS+</span></td><td>上轨红线（5V）</td><td>红线/棕线对调成「红正黑负」</td></tr>
+<tr><td>UPS 板 <span class="m">UPS−</span></td><td>上轨蓝线（GND）</td><td></td></tr>
+<tr><td>上轨红线 5V</td><td>STM32 <span class="pin">5V</span>、EG800Z <span class="m">5V</span>、ASRPRO <span class="m">5V</span></td><td>只有这三处吃 5V</td></tr>
+<tr><td>STM32 <span class="pin">3.3</span>（输出）</td><td>下轨红线（3.3V）</td><td>板载 LDO 把 5V 降到 3.3V</td></tr>
+<tr><td>STM32 <span class="pin">GND</span></td><td>下轨蓝线，<b>并与上轨蓝线连通</b></td><td>单点共地，别只连一条</td></tr>
+<tr><td>下轨红线 3.3V</td><td>MAX9814、TF 卡、OLED、LED 阳极电阻</td><td>所有原 3.3V 外设</td></tr>
+<tr><td>UPS Type-C</td><td>手机充电器 5V/2A 以上</td><td>充电时才插；<span class="m">5V+/5V−</span> 焊盘空着</td></tr>
+<tr><td>UPS 背面电池座</td><td>2 节 18650（同向并联）</td><td>3.7~4.2V，别一正一反</td></tr>
+</table>
+
+<h2>二、STM32 引脚 → 去向（全部按代码核对）</h2>
+<div class="cols">
+<div>
+<table>
+<tr><th style="width:46px">引脚</th><th>接到</th><th style="width:98px">功能</th></tr>
+<tr><td class="pin">PA0</td><td>LED 阴极（阳极经 220Ω~1k 到 3.3V）</td><td>低电平点亮</td></tr>
+<tr><td class="pin">PA1</td><td>MAX9814 <span class="m">OUT</span></td><td>ADC1_IN1</td></tr>
+<tr><td class="pin">PA2</td><td>EG800Z <span class="m">RXD</span></td><td>USART2 TX 115200</td></tr>
+<tr><td class="pin">PA3</td><td>EG800Z <span class="m">TXD</span></td><td>USART2 RX</td></tr>
+<tr><td class="pin">PA4</td><td>TF 卡 <span class="m">CS</span></td><td>SPI 片选</td></tr>
+<tr><td class="pin">PA5</td><td>TF 卡 <span class="m">SCK</span></td><td>SPI 时钟</td></tr>
+<tr><td class="pin">PA6</td><td>TF 卡 <span class="m">MISO</span></td><td>SPI 数据入</td></tr>
+<tr><td class="pin">PA7</td><td>TF 卡 <span class="m">MOSI</span></td><td>SPI 数据出</td></tr>
+<tr><td class="pin">PA9</td><td>USB-TTL <span class="m">RXD</span></td><td>USART1 TX 调试</td></tr>
+<tr><td class="pin">PA10</td><td>USB-TTL <span class="m">TXD</span></td><td>USART1 RX</td></tr>
+<tr><td class="pin">PA13</td><td>ST-Link <span class="m">SWDIO</span></td><td>烧录</td></tr>
+<tr><td class="pin">PA14</td><td>ST-Link <span class="m">SWCLK</span></td><td>烧录</td></tr>
+</table>
+</div>
+<div>
+<table>
+<tr><th style="width:46px">引脚</th><th>接到</th><th style="width:98px">功能</th></tr>
+<tr><td class="pin">PB3</td><td>绑定码按键 → GND</td><td>上拉输入，按下=0</td></tr>
+<tr><td class="pin">PB5</td><td>不接（预留）</td><td>AT 透传已删除</td></tr>
+<tr><td class="pin">PB6</td><td>OLED <span class="m">SCL</span></td><td>I2C1</td></tr>
+<tr><td class="pin">PB7</td><td>OLED <span class="m">SDA</span></td><td>I2C1</td></tr>
+<tr><td class="pin">PB9</td><td>报警按键 → GND</td><td>上拉输入，按下=0</td></tr>
+<tr><td class="pin">PB10</td><td>ASRPRO <span class="m">RX</span></td><td>USART3 TX 9600</td></tr>
+<tr><td class="pin">PB11</td><td>ASRPRO <span class="m">TX</span></td><td>USART3 RX</td></tr>
+<tr><td class="pin">5V</td><td>上轨红线</td><td>进板，经 LDO 出 3.3V</td></tr>
+<tr><td class="pin">GND</td><td>上轨蓝线 + 下轨蓝线</td><td>共地</td></tr>
+<tr><td class="pin">3.3</td><td>下轨红线</td><td>输出给外设</td></tr>
+<tr><td class="pin">USB 口</td><td><b>空着不插</b></td><td>与 5V 脚同节点，会倒灌</td></tr>
+<tr><td class="pin">PB8</td><td><b>不接</b></td><td>无蜂鸣器，遗留代码</td></tr>
+</table>
+</div>
+</div>
+
+<h2>三、各模块引脚速查</h2>
+<table>
+<tr><th style="width:86px">模块</th><th style="width:52px">VCC</th><th style="width:44px">GND</th><th>信号线</th><th style="width:120px">备注</th></tr>
+<tr><td><b>MAX9814</b> 麦克风</td><td>下轨红</td><td>下轨蓝</td><td><span class="m">OUT</span> → PA1</td><td>GAIN / AR 悬空（默认 60dB）</td></tr>
+<tr><td><b>TF / SD 卡</b></td><td>下轨红</td><td>下轨蓝</td><td>CS→PA4、SCK→PA5、MISO→PA6、MOSI→PA7</td><td>3.3V，别接 5V</td></tr>
+<tr><td><b>OLED</b> 0.96"</td><td>下轨红</td><td>下轨蓝</td><td>SCL→PB6、SDA→PB7</td><td>地址 0x3C</td></tr>
+<tr><td><b>按键 ×2</b></td><td>—</td><td>一端接 GND</td><td>另一端→ PB3 / PB9</td><td>内部上拉，无需电阻（PB5 已无功能）</td></tr>
+<tr><td><b>LED</b></td><td>经电阻到 3.3V</td><td>—</td><td>阴极 → PA0</td><td>低电平亮</td></tr>
+<tr><td><b>EG800Z</b> 4G</td><td>上轨红（<b>短杜邦线</b>）</td><td>上轨蓝（<b>短杜邦线</b>）</td><td>TXD→PA3、RXD→PA2</td><td>VIN/GND 用短杜邦线直接进上轨；<b>紧贴 VIN/GND 并 1000µF/16V 电容（长脚 + 接 VIN，短脚 − 接 GND）</b>；天线、SIM 卡；其余脚不接</td></tr>
+<tr><td><b>ASRPRO</b> 语音</td><td>上轨红</td><td>上轨蓝</td><td>TX→PB11、RX→PB10</td><td>喇叭接 SPK；运行时不插 USB</td></tr>
+<tr><td><b>ST-Link</b></td><td><b>3.3V 不接</b></td><td>上轨蓝/下轨蓝</td><td>SWDIO→PA13、SWCLK→PA14</td><td>只在烧录/调试时插</td></tr>
+<tr><td><b>USB-TTL</b></td><td><b>VCC 不接</b></td><td>下轨蓝</td><td>RXD→PA9、TXD→PA10</td><td>只在看日志时插</td></tr>
+<tr><td><b>UPS</b> 模块</td><td>UPS+ → 上轨红</td><td>UPS− → 上轨蓝</td><td>Type-C ← 充电器</td><td>背面 2×18650 并联</td></tr>
+</table>
+
+<div class="warn">
+<b>六个必查：</b>① 上轨蓝线（UPS−）和下轨蓝线（STM32 GND）必须连通，否则外设没地；② 交叉原则：TX 接对方 RX（PA2↔EG800Z RXD，PB10↔ASRPRO RX，PA9↔USB-TTL RXD）；③ 上、下两条红线绝不能短接（5V 与 3.3V 直连会烧 3.3V 侧）；④ STM32 的 USB 口空着，ST-Link 的 3.3V 不接；⑤ 上电顺序：先量轨（5.0~5.2V / 3.2~3.4V）→ 接 3.3V 外设 → 最后接 EG800Z、ASRPRO；⑥ <b>EG800Z 的 VIN/GND 必须用短杜邦线，并在紧贴 VIN/GND 处跨接 1000µF/16V 电容（正极接 VIN、负极接 GND）</b>——这是纯电池上传不再超时/复位的关键。
+</div>
+
+<p class="foot">引脚来源：<span class="m">net_port.h</span>（USART2 PA2/PA3）· <span class="m">Serial.c</span>（USART3 PB10/PB11 9600）· <span class="m">usart.h</span>（USART1 PA9/PA10 115200）· <span class="m">sd_spi.c</span>（PA4~PA7）· <span class="m">MyI2C.h</span>（I2C1 PB6/PB7）· <span class="m">Key.c</span>（PB3/PB9 上拉输入）· <span class="m">LED.c</span>（PA0 低电平点亮）· <span class="m">main.c</span>（ADC1_IN1 PA1、TIM3+DMA1_Ch1）</p>
+
+</body>
+</html>

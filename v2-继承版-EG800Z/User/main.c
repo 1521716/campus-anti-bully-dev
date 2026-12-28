@@ -19,8 +19,6 @@
 #include <stdio.h>
 #include <string.h>
 
-volatile uint8_t flag;
-uint8_t g_PassthroughMode = 0;
 char uart_buffer[20];
 
 
@@ -151,7 +149,7 @@ static void BindCode_TryStart(uint32_t nowMs)
     if (g_BindCodeActive != 0U) {
         return;
     }
-    if ((g_MqttConnected == 0U) || (g_ESP8266RawBusy != 0U)) {
+    if ((g_MqttConnected == 0U) || (g_NetBusy != 0U)) {
         printf("bind code ignored, mqtt not ready\r\n");
         return;
     }
@@ -508,14 +506,6 @@ static void Audio_ToWav_WriteHalf(uint16_t startIndex)
     }
 }
 
-void Open_Penetmode(uint8_t key)
-{
-    if ((key == 1U) && (g_PassthroughMode == 0U)) {
-        g_PassthroughMode = 1U;
-        printf("Enter AT passthrough mode\r\n");
-    }
-}
-
 static uint8_t VoiceCommand_Parse(const char *cmd, uint8_t *commandNumber)
 {
     uint16_t value = 0U;
@@ -698,67 +688,45 @@ int main(void)
         bindPressed = Key_GetBindPressed();
         controlBlocked = App_IsRecording();
         if (!controlBlocked) {
-            Open_Penetmode(key);	//开启串口1和2的穿透模式
             Alarm_ButtomDown(key);
-            if ((bindPressed != 0U) && (g_PassthroughMode == 0U)) {
+            if (bindPressed != 0U) {
                 BindCode_TryStart(App_Millis());
             }
         }
 
-		
-		
-        // 7. 只有在非AT穿透模式下，才运行本机业务逻辑。
-        if (g_PassthroughMode == 0U) {		//在没有进入穿透模式下
-			
-			// 8. 处理语音模块串口输入，按命令编号触发不同告警类型。
-            VoiceCommand_Process();
-			
-			
-			
-            // 9. 非录音期间处理远程控制、MQTT订阅消息、MQTT保活重连和NTP校时。
-            if (!App_IsRecording()) {
-                switch (flag) {
-                    case 'a':
-                        LED0_ON();
-                        flag = 0;
-                        break;
-                    case 'c':
-                        LED0_OFF();
-                        flag = 0;
-                        break;
-                    default:
-                        break;
-                }
+        // 7. 处理语音模块串口输入，按命令编号触发不同告警类型。
+        VoiceCommand_Process();
 
-                if (g_MqttSubRecvPending) {
-                    ProcessMQTTSubRecv();
-                }
-                if ((g_MqttConnected == 0U) &&
-                    (g_ESP8266RawBusy == 0U) &&
-                    App_TimeDue(App_Millis(), nextMqttReconnectMs)) {
-                    Net_Connect();
-                    nextMqttReconnectMs = App_Millis() + 10000UL;
-                    nextNtpSyncMs = App_Millis() + (Time_IsValid() ? CAMPUS_NTP_SYNC_INTERVAL_MS : CAMPUS_NTP_RETRY_MS);
-                }
-                Campus_MQTT_Service(App_Millis());
-                if (App_TimeDue(App_Millis(), nextNtpSyncMs) && g_ESP8266RawBusy == 0U) {
-                    if (Net_SyncTime()) {
-                        nextNtpSyncMs = App_Millis() + CAMPUS_NTP_SYNC_INTERVAL_MS;
-                    } else {
-                        nextNtpSyncMs = App_Millis() + CAMPUS_NTP_RETRY_MS;
-                    }
+        // 8. 非录音期间处理 MQTT 订阅消息、MQTT 保活重连和 NTP 校时。
+        if (!App_IsRecording()) {
+            if (g_MqttSubRecvPending) {
+                Campus_MQTT_ProcessSubRecv();
+            }
+            if ((g_MqttConnected == 0U) &&
+                (g_NetBusy == 0U) &&
+                App_TimeDue(App_Millis(), nextMqttReconnectMs)) {
+                Net_Connect();
+                nextMqttReconnectMs = App_Millis() + 10000UL;
+                nextNtpSyncMs = App_Millis() + (Time_IsValid() ? CAMPUS_NTP_SYNC_INTERVAL_MS : CAMPUS_NTP_RETRY_MS);
+            }
+            Campus_MQTT_Service(App_Millis());
+            if (App_TimeDue(App_Millis(), nextNtpSyncMs) && g_NetBusy == 0U) {
+                if (Net_SyncTime()) {
+                    nextNtpSyncMs = App_Millis() + CAMPUS_NTP_SYNC_INTERVAL_MS;
+                } else {
+                    nextNtpSyncMs = App_Millis() + CAMPUS_NTP_RETRY_MS;
                 }
             }
+        }
 
-            // 10. 录音期间由DMA半满/全满标志驱动，把ADC采样分块写入WAV文件。
-            if (g_AudioHalfReady) {
-                g_AudioHalfReady = 0;
-                Audio_ToWav_WriteHalf(0);
-            }
-            if (g_AudioFullReady) {
-                g_AudioFullReady = 0;
-                Audio_ToWav_WriteHalf(AUDIO_DMA_HALF_SIZE);
-            }
+        // 9. 录音期间由DMA半满/全满标志驱动，把ADC采样分块写入WAV文件。
+        if (g_AudioHalfReady) {
+            g_AudioHalfReady = 0;
+            Audio_ToWav_WriteHalf(0);
+        }
+        if (g_AudioFullReady) {
+            g_AudioFullReady = 0;
+            Audio_ToWav_WriteHalf(AUDIO_DMA_HALF_SIZE);
         }
     }
 }

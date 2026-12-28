@@ -46,7 +46,7 @@
  *    后端把 event.file_status 置 SUCCESS，小程序才能拉到音频
  *
  *  时序上要注意一点：上传要 50~60 秒，全程占用串口，期间心跳发不出去。
- *  所以上传前会置 g_ESP8266RawBusy=1，让主循环的心跳/重连/按键都让路；
+ *  所以上传前会置 g_NetBusy=1，让主循环的心跳/重连/按键都让路；
  *  同时把 MQTT keepalive 放到 180 秒（net_eg800z.c: Net_MqttOpen）。
  * =========================================================================== */
 
@@ -61,6 +61,7 @@ typedef struct {
 	uint8_t used;
 	uint8_t finished;
 	uint8_t success;
+	uint8_t confirmPending;	/* confirm 没发出去，等重连后补发 */
 } CAMPUS_DEDUP_ENTRY;
 
 // 当前待上传告警的上下文；由告警触发时写入，文件上传确认后清空。
@@ -318,7 +319,7 @@ static bool Campus_MQTT_PublishJson(const char *topic, const char *payload)
 		return false;
 	}
 
-	g_ESP8266RawBusy = 1U;
+	g_NetBusy = 1U;
 	NET_RX_LEN = 0;
 	NET_RX_DONE = 0;
 	USART_printf(macESP8266_USARTx, "%s\r\n", g_MqttCmdBuf);
@@ -365,7 +366,7 @@ static bool Campus_MQTT_PublishJson(const char *topic, const char *payload)
 	ok = true;
 
 EXIT_PUBLISH:
-	g_ESP8266RawBusy = 0U;
+	g_NetBusy = 0U;
 	return ok;
 }
 
@@ -702,7 +703,10 @@ static uint8_t Campus_UploadPutFile(void)
 	uint32_t status = 0U;
 	uint32_t errCode = 0U;
 
-	if (!Net_Cmd("AT+QHTTPPUTFILE=\"UFS:cw.wav\",120", "OK", "ERROR", 15000)) {
+	/* Net_Cmd 收到 OK 或 ERROR 都返回 true，所以这里必须再查一次 ERROR：
+	 * 模块直接回 ERROR（会话忙 703、参数被拒等）时立刻失败，不要接着白等 180 秒。 */
+	if (!Net_Cmd("AT+QHTTPPUTFILE=\"UFS:cw.wav\",120", "OK", "ERROR", 15000) ||
+		(strstr(NET_RX_BUF, "ERROR") != 0)) {
 		printf("upload put cmd fail [%s]\r\n", NET_RX_BUF);
 		return 0U;
 	}
@@ -749,7 +753,7 @@ static uint8_t Campus_HttpPutOnce(FIL *fp, uint32_t fileSize)
 
 	printf("upload start\r\n");
 	/* 上传期间独占串口：置忙之后心跳、重连、按键都会被主循环让开 */
-	g_ESP8266RawBusy = 1U;
+	g_NetBusy = 1U;
 	/* 数据期间模块只回极少几行，320KB 的过程没必要刷到调试口 */
 	NET_ECHO_OFF();
 	ucTcpClosedFlag = 0;
@@ -776,7 +780,7 @@ static uint8_t Campus_HttpPutOnce(FIL *fp, uint32_t fileSize)
 	(void)Net_Cmd("AT+QFDEL=\"UFS:cw.wav\"", "OK", "ERROR", 3000);
 
 	NET_ECHO_ON();
-	g_ESP8266RawBusy = 0U;
+	g_NetBusy = 0U;
 	if (ok != 0U) {
 		printf("upload done\r\n");
 	}
@@ -903,7 +907,7 @@ void Campus_MQTT_ProcessSubRecv(void)
 	entry = Campus_DedupFind(mqttMsgId, eventId);
 	if ((entry != 0) && (entry->finished != 0U)) {
 		printf("alarm/upload duplicate, confirm again\r\n");
-		(void)Campus_MQTT_PublishConfirm(entry->event_id, entry->object_key, entry->success);
+		entry->confirmPending = Campus_MQTT_PublishConfirm(entry->event_id, entry->object_key, entry->success) ? 0U : 1U;
 		goto EXIT_PROCESS;
 	}
 
@@ -912,7 +916,7 @@ void Campus_MQTT_ProcessSubRecv(void)
 		printf("alarm/upload no local file\r\n");
 		entry->finished = 1U;
 		entry->success = 0U;
-		(void)Campus_MQTT_PublishConfirm(eventId, objectKey, 0U);
+		entry->confirmPending = Campus_MQTT_PublishConfirm(eventId, objectKey, 0U) ? 0U : 1U;
 		LED0_OFF();
 		goto EXIT_PROCESS;
 	}
@@ -920,7 +924,9 @@ void Campus_MQTT_ProcessSubRecv(void)
 	uploadOk = Campus_HttpPutFile(g_UploadUrl, g_AlarmCtx.wav_path, objectKey);
 	entry->finished = 1U;
 	entry->success = uploadOk ? 1U : 0U;
-	(void)Campus_MQTT_PublishConfirm(eventId, objectKey, entry->success);
+	/* confirm 发失败（比如上传完模块刚好复位）时记下 pending，
+	 * 由 Campus_MQTT_Service 在重连成功后补发，避免后端一直停在 uploading 最后判失败。 */
+	entry->confirmPending = Campus_MQTT_PublishConfirm(eventId, objectKey, entry->success) ? 0U : 1U;
 	g_AlarmCtx.active = 0U;
 
 EXIT_PROCESS:
@@ -933,9 +939,23 @@ void Campus_MQTT_Service(uint32_t nowMs)
 {
 	static uint32_t s_nextOnlineMs = 0;
 	uint32_t interval;
+	uint8_t i;
+	CAMPUS_DEDUP_ENTRY *e;
 
-	if (g_MqttConnected == 0U || g_ESP8266RawBusy != 0U) {
+	if (g_MqttConnected == 0U || g_NetBusy != 0U) {
 		return;
+	}
+
+	/* 先补发没送出去的 confirm（重连后 MQTT 一可用就发） */
+	for (i = 0U; i < CAMPUS_DEDUP_CACHE_SIZE; i++) {
+		e = &g_DedupCache[i];
+		if ((e->used != 0U) && (e->finished != 0U) && (e->confirmPending != 0U)) {
+			if (Campus_MQTT_PublishConfirm(e->event_id, e->object_key, e->success)) {
+				e->confirmPending = 0U;
+			} else {
+				return;	/* 发了但失败：PublishJson 已把 connected 清零，等重连 */
+			}
+		}
 	}
 
 	if (s_nextOnlineMs == 0U) {

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>备用电源 · 模块化版（一页）</title>
+<style>
+@page { size: A4; margin: 8mm; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 8px 12px; background: #fff; color: #1b2430;
+  font-family: "Microsoft YaHei", "PingFang SC", -apple-system, sans-serif; font-size: 8.8pt; line-height: 1.35; }
+h1 { font-size: 13pt; font-weight: 600; margin: 0 0 2px; }
+.sub { font-size: 8.2pt; color: #6b7684; margin: 0 0 6px; }
+h2 { font-size: 9.6pt; font-weight: 600; margin: 8px 0 4px; padding-left: 6px; border-left: 3px solid #2b6cb0; }
+table { width: 100%; border-collapse: collapse; font-size: 8pt; }
+th, td { border: .5px solid #c8d0da; padding: 2px 5px; text-align: left; vertical-align: middle; }
+th { background: #eef3f9; font-weight: 600; }
+td.c, th.c { text-align: center; }
+tr.total td { background: #f6f8fb; font-weight: 600; }
+.kw { font-family: Consolas, monospace; font-size: 7.8pt; color: #2b4a6f; }
+svg { display: block; width: 100%; height: auto; margin: 2px 0; }
+.warn { border-left: 3px solid #c05621; background: #fff8f0; padding: 5px 9px; font-size: 8pt; margin-top: 6px; }
+.ok { border-left: 3px solid #2f855a; background: #f2faf5; padding: 5px 9px; font-size: 8pt; margin-top: 6px; }
+.two { display: flex; gap: 10px; margin-top: 6px; }
+.two > div { flex: 1; border: .6px solid #ccd4de; border-radius: 4px; padding: 3px 8px; background: #fafbfd; font-size: 8pt; }
+.two b { font-size: 8.2pt; }
+.two ol { margin: 2px 0 0; padding-left: 15px; }
+.two li { margin-bottom: 1px; }
+</style>
+</head>
+<body>
+
+<h1>守未·智御 —— 备用电源（模块化版）</h1>
+<p class="sub">一块成品 UPS 板 ＋ 一节 18650 ＝ 全部硬件　|　接线 4 根　|　约 43 元　|　目标：拔掉适配器，设备照常跑 8 小时以上</p>
+
+<h2>一、只买三件东西</h2>
+<table>
+<tr><th class="c" style="width:24px">#</th><th style="width:118px">物料</th><th>要认准的参数（详情页必看）</th><th class="c" style="width:34px">数量</th><th style="width:208px">搜索关键词</th><th class="c" style="width:44px">参考价</th></tr>
+<tr><td class="c">1</td><td><b>18650 UPS 不间断电源模块</b></td><td>5V 输出 <b>≥2A</b>；<b>支持边充边放</b>；板载 18650 电池座；带开关更佳</td><td class="c">1</td><td class="kw">5V 不间断电源模块 18650 UPS</td><td class="c">18</td></tr>
+<tr><td class="c">2</td><td>18650 锂电池</td><td>3.7V 2600mAh，<b>必须自带保护板</b>；尖头/平头按电池座选</td><td class="c">1</td><td class="kw">18650 2600mAh 带保护板</td><td class="c">15</td></tr>
+<tr><td class="c">3</td><td>5V/3A 电源适配器</td><td>DC 头或 Type-C，按模块输入口选；已有手机充电头就不用买</td><td class="c">1</td><td class="kw">5V3A 电源适配器 DC</td><td class="c">10</td></tr>
+<tr class="total"><td class="c"></td><td colspan="3">合计（已有适配器可省 10 元）</td><td></td><td class="c">约 43</td></tr>
+</table>
+<p class="sub" style="margin-top:3px">可选备件：<b>470µF/16V 电解电容 ×1（1 元）</b>——只有在 EG800Z 拔电瞬间会掉网时，才并到模块输出端。先不买。</p>
+
+<h2>二、接线：一共 4 根</h2>
+<svg viewBox="0 0 680 238" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 z" fill="#2b4a6f"/>
+    </marker>
+  </defs>
+
+  <!-- 适配器 -->
+  <rect x="8" y="56" width="84" height="52" rx="5" fill="#f1f5fa" stroke="#2b4a6f" stroke-width="1.2"/>
+  <text x="50" y="77" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1b2430">适配器</text>
+  <text x="50" y="93" text-anchor="middle" font-size="9" fill="#4a5c70">5V / 3A</text>
+
+  <!-- ① -->
+  <line x1="92" y1="82" x2="130" y2="82" stroke="#2b4a6f" stroke-width="1.8" marker-end="url(#a)"/>
+  <text x="111" y="73" text-anchor="middle" font-size="10" font-weight="600" fill="#b7791f">①</text>
+
+  <!-- UPS 模块 -->
+  <rect x="134" y="26" width="178" height="152" rx="6" fill="#eef4fb" stroke="#2b6cb0" stroke-width="1.6"/>
+  <text x="223" y="44" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1b2430">UPS 模块（一整块板）</text>
+  <line x1="146" y1="51" x2="300" y2="51" stroke="#b9cde4" stroke-width="1"/>
+  <text x="223" y="68" text-anchor="middle" font-size="9" fill="#3d5271">内含：充电 + 升压 + 自动切换</text>
+  <text x="223" y="83" text-anchor="middle" font-size="9" fill="#3d5271">原来要三块板配，现在一块搞定</text>
+
+  <!-- 电池座 -->
+  <rect x="150" y="96" width="146" height="34" rx="4" fill="#fdf6e8" stroke="#b7791f" stroke-width="1"/>
+  <text x="223" y="110" text-anchor="middle" font-size="9" font-weight="600" fill="#7b5312">② 电池座（板载）</text>
+  <text x="223" y="123" text-anchor="middle" font-size="8.5" fill="#8a6420">插一节 18650，扣上就行</text>
+
+  <text x="223" y="149" text-anchor="middle" font-size="9" fill="#3d5271">插着电＝给电池充 + 同时带负载</text>
+  <text x="223" y="164" text-anchor="middle" font-size="9" fill="#3d5271">拔了电＝电池顶上，输出不断</text>
+
+  <!-- ③ -->
+  <line x1="312" y1="82" x2="352" y2="82" stroke="#2b4a6f" stroke-width="1.8" marker-end="url(#a)"/>
+  <text x="332" y="73" text-anchor="middle" font-size="10" font-weight="600" fill="#b7791f">③</text>
+
+  <!-- 母线 -->
+  <line x1="366" y1="40" x2="366" y2="188" stroke="#c05621" stroke-width="3"/>
+  <text x="366" y="30" text-anchor="middle" font-size="9.5" font-weight="600" fill="#c05621">5V 母线</text>
+  <text x="366" y="205" text-anchor="middle" font-size="8.5" fill="#a05a2c">三路都从这条取电</text>
+
+  <!-- 负载 -->
+  <line x1="366" y1="52" x2="404" y2="52" stroke="#c05621" stroke-width="1.6" marker-end="url(#a)"/>
+  <rect x="408" y="34" width="196" height="36" rx="4" fill="#f7f9fc" stroke="#8fa3ba" stroke-width="1"/>
+  <text x="506" y="48" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1b2430">STM32 主控</text>
+  <text x="506" y="62" text-anchor="middle" font-size="8.5" fill="#5a6675">5V → 板上 AMS1117 → 3.3V</text>
+
+  <line x1="366" y1="96" x2="404" y2="96" stroke="#c05621" stroke-width="1.6" marker-end="url(#a)"/>
+  <rect x="408" y="78" width="196" height="36" rx="4" fill="#f7f9fc" stroke="#8fa3ba" stroke-width="1"/>
+  <text x="506" y="92" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1b2430">EG800Z（4G）</text>
+  <text x="506" y="106" text-anchor="middle" font-size="8.5" fill="#5a6675">最挑电压，必须也走母线</text>
+
+  <line x1="366" y1="140" x2="404" y2="140" stroke="#c05621" stroke-width="1.6" marker-end="url(#a)"/>
+  <rect x="408" y="122" width="196" height="36" rx="4" fill="#f7f9fc" stroke="#8fa3ba" stroke-width="1"/>
+  <text x="506" y="136" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1b2430">ASRPRO（语音）</text>
+  <text x="506" y="150" text-anchor="middle" font-size="8.5" fill="#5a6675">原来 Type-C 供 5V，改从母线引</text>
+
+  <!-- 地 -->
+  <line x1="50" y1="116" x2="50" y2="214" stroke="#5a6675" stroke-width="1.6"/>
+  <line x1="50" y1="214" x2="510" y2="214" stroke="#5a6675" stroke-width="1.6"/>
+  <line x1="223" y1="192" x2="223" y2="214" stroke="#5a6675" stroke-width="1.6"/>
+  <line x1="506" y1="160" x2="506" y2="214" stroke="#5a6675" stroke-width="1.6"/>
+  <text x="264" y="228" font-size="8.8" font-weight="600" fill="#5a6675">④ 公共地：适配器、模块、三路负载的地连在一起，只在一处汇合</text>
+</svg>
+
+<div class="two">
+<div><b>四根线怎么插</b>
+<ol>
+<li><b>①</b> 适配器插模块 IN 口（DC 头或 Type-C）</li>
+<li><b>②</b> 18650 插进板载电池座，认准正负极</li>
+<li><b>③</b> 模块 OUT（接线端子或 USB 母座）→ 5V 母线 → 三路负载</li>
+<li><b>④</b> 所有 GND 连到同一点</li>
+</ol>
+</div>
+<div><b>原有接线要改三处</b>
+<ol>
+<li>STM32 现在吃 ST-Link 的 3.3V，改成从 5V 母线经板上 AMS1117 供电</li>
+<li>ASRPRO 的 Type-C 不再插独立适配器，改从母线引 5V（剪根 USB 线接上）</li>
+<li>EG800Z 的 5V 从母线取，别留在原电源上</li>
+</ol>
+</div>
+</div>
+
+<h2>三、下单前必须问卖家的三句话（问不到就换一家）</h2>
+<table>
+<tr><th class="c" style="width:24px">#</th><th style="width:152px">要确认的点</th><th>为什么必须问 · 原话怎么问</th></tr>
+<tr><td class="c">1</td><td><b>插着电时输出有没有电</b></td><td>很多充电宝板子是「插电只充电、不输出」。问：「<b>支持边充边放吗？插着适配器时 OUT 有 5V 吗？</b>」这是唯一的硬门槛。</td></tr>
+<tr><td class="c">2</td><td><b>小电流会不会自动关</b></td><td>充电宝板子负载低于 50~100mA 时 30 秒自动断。我们待机约 160mA，勉强够，但问一句更稳：「<b>有低电流自动关机吗？能关掉吗？</b>」</td></tr>
+<tr><td class="c">3</td><td><b>能不能扛瞬时 1A</b></td><td>EG800Z 发射瞬间约 0.5A，喇叭响时再叠加。问：「<b>持续 1A、瞬时 2A 会不会掉压重启？</b>」标 2A 的板子一般没问题。</td></tr>
+</table>
+
+<div class="warn">
+<b>三个不要买：</b>① 纯「充电宝模块」（只充电不切换，拔电就断）；② 标称 1A 输出的迷你板（带不动 EG800Z 峰值）；③ 没有电池座的裸板（要自己焊 18650，接反就烧板）。
+</div>
+
+<div class="ok">
+<b>到货 20 分钟验收，四步：</b>
+① 插适配器 + 装电池，万用表量 OUT：<b>5.0~5.2V</b>；
+② OUT 接 5Ω/10W 假负载（约 1A）跑 5 分钟：电压不低于 <b>4.8V</b>、板子不烫手；
+③ 带负载时拔掉适配器：万用表看 OUT <b>不出现跌到 0V</b>（有示波器更准）；
+④ 再插回去：能自动恢复充电、输出不断。
+</div>
+
+<p class="sub" style="margin-top:6px">
+<b>和上一版（分立器件）对比：</b>器件 7 件 → 3 件，接线 13 条 → 4 条；不用自己算分压、不用焊保险丝、不用挑理想二极管、不用配电容。代价是这 20 元买「一体化」的便利，且必须挑对「边充边放」这一条——挑错就白买。续航不变：单节 2600mAh 待机约 10 小时。
+</p>
+
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>器材采购申请单 · 守未·智御</title>
+<style>
+@page { size: A4; margin: 14mm 16mm; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 10px 14px; background: #fff; color: #1b2430;
+  font-family: "Microsoft YaHei", "SimSun", serif; font-size: 10.5pt; line-height: 1.6; }
+h1 { font-size: 15pt; font-weight: 600; text-align: center; margin: 0 0 2px; letter-spacing: 1px; }
+.sub { text-align: center; font-size: 9pt; color: #5a6675; margin: 0 0 10px; }
+.meta { display: flex; gap: 18px; font-size: 9.5pt; margin-bottom: 8px; border-bottom: 1px solid #c8d0da; padding-bottom: 6px; }
+.meta span { white-space: nowrap; }
+.ul { display: inline-block; min-width: 110px; border-bottom: .8px solid #8a97a6; }
+.ul.s { min-width: 60px; }
+h2 { font-size: 10.5pt; font-weight: 600; margin: 12px 0 5px; }
+table { width: 100%; border-collapse: collapse; font-size: 9.2pt; }
+th, td { border: .6px solid #8a97a6; padding: 3px 6px; text-align: left; vertical-align: middle; }
+th { background: #eef2f7; font-weight: 600; text-align: center; }
+td.c { text-align: center; }
+td.r { text-align: right; }
+tr.sum td { background: #f6f8fb; font-weight: 600; }
+ol { margin: 3px 0 0; padding-left: 20px; }
+ol li { margin-bottom: 2px; }
+.note { font-size: 9pt; color: #5a6675; margin: 4px 0 0; }
+.sign { display: flex; gap: 30px; margin-top: 22px; font-size: 9.8pt; }
+.sign > div { flex: 1; }
+.sign .line { display: block; border-bottom: .8px solid #8a97a6; height: 26px; margin-top: 4px; }
+.tag { font-size: 8.6pt; background: #eef2f7; border: .5px solid #b9c4d1; border-radius: 3px; padding: 0 5px; margin-left: 4px; color: #33506f; }
+</style>
+</head>
+<body>
+
+<h1>大学生创新创业训练计划项目 · 器材采购申请</h1>
+<p class="sub">2027 年校级大学生创新创业训练计划项目　|　守未·智御——基于语音感知与人工复核的校园防霸凌智能终端</p>
+
+<div class="meta">
+<span>申请人：<span class="ul"></span></span>
+<span>指导教师：<span class="ul"></span></span>
+<span>申请日期：<span class="ul s"></span>年<span class="ul s" style="min-width:34px"></span>月<span class="ul s" style="min-width:34px"></span>日</span>
+</div>
+
+<h2>一、采购清单</h2>
+<table>
+<tr><th style="width:26px">序号</th><th style="width:150px">品名 / 规格</th><th style="width:44px">单位</th><th style="width:40px">数量</th><th style="width:56px">单价(元)</th><th style="width:60px">小计(元)</th><th>采购用途</th></tr>
+<tr><td class="c">1</td><td>UPS 不间断电源模块<br><span style="font-size:8.6pt;color:#5a6675">5V/3A 输出，板载 2 节 18650 电池座，含充电、升压、双路自动切换</span></td><td class="c">块</td><td class="c">1</td><td class="r">12.14</td><td class="r">12.14</td><td>设备断电瞬间切换至电池供电，保证录音与上传不中断</td></tr>
+<tr><td class="c">2</td><td>18650 锂电池<br><span style="font-size:8.6pt;color:#5a6675">3.7V 2600mAh，带过充过放保护板</span></td><td class="c">节</td><td class="c">2</td><td class="r">16.00</td><td class="r">32.00</td><td>储能，两节并联，待机续航约 20 小时</td></tr>
+<tr><td class="c">3</td><td>Type-C 数据线 1m<span class="tag">如自备可不买</span></td><td class="c">根</td><td class="c">1</td><td class="r">5.00</td><td class="r">5.00</td><td>充电器与模块之间的供电线</td></tr>
+<tr><td class="c">4</td><td>电解电容 470µF/16V<span class="tag">备件</span></td><td class="c">只</td><td class="c">1</td><td class="r">1.00</td><td class="r">1.00</td><td>抑制切换瞬间电压跌落，仅在实测需要时加装</td></tr>
+<tr class="sum"><td class="c" colspan="5">合计（人民币）</td><td class="r">50.14</td><td>实报实销，以实际成交价为准</td></tr>
+</table>
+<p class="note">本项目获批经费 3000 元，本次采购 50.14 元，占比约 1.7%。</p>
+
+<h2>二、为什么必须买（现状问题）</h2>
+<ol>
+<li><b>断电即全部失效。</b>目前整机电源有 ST-Link（主控 3.3V）、笔记本 USB（语音模块）、数据线（4G 模块）三路，全部依赖外部供电。电源一旦中断，主控、4G、语音三部分同时停止，设备当场失去监控能力。</li>
+<li><b>断电会造成录音文件损坏。</b>报警录音以 8 秒 WAV 边采集边写入 TF 卡，若在写入过程中掉电，FAT 表可能损坏，整张卡上的历史录音一并无法读取，直接影响事件取证。</li>
+<li><b>本次事件无法补传。</b>断电后设备重启，本次触发的事件与录音不会自动重新上传，等于漏掉一次真实报警——这是产品最不能接受的失效。</li>
+<li><b>4G 模块当前供电处于临界状态。</b>EG800Z 发射瞬时峰值约 0.5A，插在笔记本 USB 口（限流 500mA）上工作，实测已出现偶发拨号超时（<span style="font-family:Consolas">+QMTOPEN</span> 耗时 6.3 秒，正常为 1~2 秒），改由 5V/3A 输出供电可一并解决。</li>
+</ol>
+
+<h2>三、改造方案与可行性</h2>
+<ol>
+<li><b>方案结构：</b>一个手机充电器（5V/2A 以上）接 UPS 模块输入，模块输出接一条 5V 母线，母线分三路给主控、4G 模块、语音模块供电；模块内部完成充电、升压、市电掉电自动切换。全程仅 4 根接线，不涉及分立元件选址与焊接。</li>
+<li><b>功耗已核算：</b>整机待机约 0.16A（0.8W），报警上传时平均 0.35A、瞬时峰值约 1A，模块 5V/3A 输出有 3 倍余量；两节 2600mAh 并联实测估算待机续航约 20 小时，足以覆盖一次长时间停电。</li>
+<li><b>不改动固件：</b>主控 ROM 仅剩 828 字节（31940/32768），本轮为纯硬件改造，不新增代码，不引入编译风险，现有已验证的上传链路不受影响。</li>
+<li><b>风险与应对：</b>低价升压模块可能存在输出纹波，影响 4G 模块稳定性。应对措施为：到货后先单独带 4G 模块做一次真实上传验证，若出现掉网，加装清单第 4 项的 470µF 电容抑制，仍不合格则更换同步升压方案。该验证不增加采购成本。</li>
+<li><b>验证标准（可量化）：</b>① 带负载拔掉充电器，输出电压跌落小于 0.3V，主控无复位；② 断电状态下触发报警，8 秒录音与上传完整完成，小程序正常收到事件；③ 拔电后每 30 分钟检查心跳，续航不低于 8 小时。</li>
+</ol>
+
+<h2>四、说明</h2>
+<p style="margin:0">本次为原理验证阶段采购，元器件选用成品模块而非定制电路板，目的是以最低成本快速验证"断电不中断"这一关键指标；待指标确认后，最终版本将改为集成锂电池管理与电源切换的 PCB 设计。采购物品归项目组统一保管，用于后续实验与演示。</p>
+
+<div class="sign">
+<div>申请人签字：<span class="line"></span></div>
+<div>指导教师意见：<span class="line"></span><span class="line"></span></div>
+</div>
+
+</body>
+</html>
